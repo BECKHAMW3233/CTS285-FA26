@@ -1,4 +1,4 @@
-"""Station 3: Practice, GET and POST. This file replaces the text menu in menu.py.
+"""Station 4: Choose a problem; show a library refusal in the page. This file replaces the text menu in menu.py.
 It is the only file that knows about Flask, requests, or HTML.
 logic.py, data_stub.py and json_store.py did not change.
 Run:  python -m flask --app app run --debug --host=0.0.0.0
@@ -13,7 +13,6 @@ app = Flask(__name__)
 STORE = JsonFileStore()     # one store for the whole program, made once
 MAX_TRIES = 2               # same default as menu.py (--tries 2)
 LEARNER = PLACEHOLDER_LEARNER_ID
-PROBLEM_ID = 1              # 7 x 8, the first problem menu.py asks
 
 
 @app.route("/")
@@ -31,10 +30,14 @@ def feedback(result):
     return f"[{label}] The answer is {result.revealed_answer}."
 
 
-@app.route("/practice", methods=["GET", "POST"])
-def practice():
+@app.route("/practice", methods=["GET", "POST"], defaults={"problem_id": 1})
+@app.route("/practice/<int:problem_id>", methods=["GET", "POST"])
+def practice(problem_id):
     checker = AnswerChecker(STORE, max_tries=MAX_TRIES)
-    problem = STORE.get_problem(PROBLEM_ID)
+    try:
+        problem = STORE.get_problem(problem_id)
+    except KeyError as err:             # the store owns which problems exist
+        return render_template("practice.html", refused=err.args[0]), 404
     msg = None
     if request.method == "POST":
         raw = request.form.get("answer", "")
