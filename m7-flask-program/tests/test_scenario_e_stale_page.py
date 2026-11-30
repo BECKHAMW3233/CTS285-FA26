@@ -23,7 +23,8 @@ from test_flask_baseline import FlaskTestCase
 class ScenarioE_TwoTabs(FlaskTestCase):
     def submit(self, answer, shown_problem_id):
         """What the browser form sends: the answer and the problem it showed."""
-        response = self.client.post("/", data={"answer": answer, "problem_id": shown_problem_id})
+        response = self.client.post("/", data={"answer": answer, "problem_id": shown_problem_id},
+                                    follow_redirects=True)  # M7: POST redirects
         self.assertEqual(response.status_code, 200)
         return response.get_data(as_text=True)
 

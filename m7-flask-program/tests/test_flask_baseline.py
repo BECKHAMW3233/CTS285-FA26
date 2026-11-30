@@ -31,7 +31,7 @@ class FlaskTestCase(unittest.TestCase):
         return response.get_data(as_text=True)
 
     def answer(self, value):
-        response = self.client.post("/", data={"answer": value})
+        response = self.client.post("/", data={"answer": value}, follow_redirects=True)  # M7: POST redirects
         self.assertEqual(response.status_code, 200)
         return response.get_data(as_text=True)
 
