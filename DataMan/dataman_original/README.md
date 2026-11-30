@@ -7,11 +7,10 @@ Problems. Behavior is modeled on the "For Parents and Teachers"
 (Operating Notes) section of the original manual, *The Story of
 DataMan*, wherever it conflicts with the child-facing Story section.
 
-This folder (`dataman_app/`) holds the runnable program. The source
-material it was built from -- the manual transcript, the independent
-hardware/product research, and the original Claude Code prompt -- lives
-one level up, in the project root (`../dataman-manual (1).md`,
-`../RESEARCH.md`, `../CLAUDE_CODE_PROMPT.md`).
+This folder (`dataman_original/`) holds the runnable program. The source
+material it was built from -- the manual transcript and the independent
+hardware/product research -- lives one level up, in the `DataMan/` folder
+(`../dataman-manual (1).md`, `../RESEARCH.md`).
 
 ---
 
@@ -209,7 +208,7 @@ additional server-side logic.
 ## Project structure
 
 ```
-dataman_app/
+dataman_original/
 ├── app.py                    entry point -- create_app() + app.run()
 ├── requirements.txt
 ├── templates/index.html      keypad UI, one panel per activity, Output box
@@ -239,7 +238,7 @@ modeling.
 ## Running it
 
 ```bash
-cd dataman_app
+cd DataMan/dataman_original
 pip install -r requirements.txt
 python app.py
 ```
@@ -256,7 +255,7 @@ so nothing needs scrolling to reach.
 
 Every request the API receives and every response it sends -- including
 validation errors that return a normal 400 and never crash anything --
-is written to `dataman_app/dataman.log` (rotated at 1MB, a few backups
+is written to `dataman.log` in this folder (rotated at 1MB, a few backups
 kept). This is a plain file on disk, not shown anywhere in the page;
 open it directly (`tail -f dataman.log` while the app is running works
 well). Client-side-only events that never reach the server on their own
