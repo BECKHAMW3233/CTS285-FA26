@@ -1,4 +1,4 @@
-"""Station 4: Choose a problem; show a library refusal in the page. This file replaces the text menu in menu.py.
+"""Station 5: The menu becomes a page. This file replaces the text menu in menu.py.
 It is the only file that knows about Flask, requests, or HTML.
 logic.py, data_stub.py and json_store.py did not change.
 Run:  python -m flask --app app run --debug --host=0.0.0.0
@@ -17,7 +17,7 @@ LEARNER = PLACEHOLDER_LEARNER_ID
 
 @app.route("/")
 def home():
-    return "DataMan is running on the web."
+    return render_template("home.html", problems=STORE.list_problems())
 
 
 def feedback(result):
