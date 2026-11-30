@@ -6,7 +6,9 @@
   {% if refused %}
     <p><strong>Refused: {{ refused }}</strong></p>
   {% else %}
-    {% if message %}<p><strong>{{ message }}</strong></p>{% endif %}
+    {% for message in get_flashed_messages() %}
+      <p><strong>{{ message }}</strong></p>
+    {% endfor %}
     <form method="post">
       <label for="answer">Try {{ try_number }} of {{ max_tries }}: {{ problem.prompt }} =</label>
       <input id="answer" name="answer" required>

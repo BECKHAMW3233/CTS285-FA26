@@ -1,15 +1,16 @@
-"""Station 5: The menu becomes a page. This file replaces the text menu in menu.py.
+"""Station 6: The refresh problem. This file replaces the text menu in menu.py.
 It is the only file that knows about Flask, requests, or HTML.
 logic.py, data_stub.py and json_store.py did not change.
 Run:  python -m flask --app app run --debug --host=0.0.0.0
 """
-from flask import Flask, render_template, request
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 from data_stub import PLACEHOLDER_LEARNER_ID
 from json_store import JsonFileStore
 from logic import AnswerChecker
 
 app = Flask(__name__)
+app.secret_key = "dev-only-change-me"   # signs flash messages; not a real secret
 STORE = JsonFileStore()     # one store for the whole program, made once
 MAX_TRIES = 2               # same default as menu.py (--tries 2)
 LEARNER = PLACEHOLDER_LEARNER_ID
@@ -38,18 +39,18 @@ def practice(problem_id):
         problem = STORE.get_problem(problem_id)
     except KeyError as err:             # the store owns which problems exist
         return render_template("practice.html", refused=err.args[0]), 404
-    msg = None
     if request.method == "POST":
         raw = request.form.get("answer", "")
         try:
             result = checker.submit_answer(LEARNER, problem.problem_id, raw)
         except ValueError as err:       # logic.py refused the text; nothing was recorded
-            msg = str(err)
+            flash(str(err))
         else:
-            msg = feedback(result)
+            flash(feedback(result))
+        return redirect(url_for("practice", problem_id=problem.problem_id))
     return render_template("practice.html", problem=problem,
                            try_number=checker.current_try_number(LEARNER, problem.problem_id),
-                           max_tries=checker.max_tries, message=msg)
+                           max_tries=checker.max_tries)
 
 
 @app.route("/history")
