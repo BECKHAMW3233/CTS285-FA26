@@ -166,6 +166,8 @@ This backlog turns the validated Module 2 requirements into product work a team 
 
 **Acceptance criteria:** *Blocked until scope of saved progress is confirmed.*
 
+**Implementation status (M7, 2026-11-30):** A slice is built in `m7-flask-program/` under a stated assumption: saved progress means the full attempt history, kept in SQLite. History, score and the current problem survive a server restart. The story stays **Not Ready**: the scope is still unconfirmed with stakeholders, and identity is still the placeholder learner. See [`m7-implementation-decision.md`](decisions/m7-implementation-decision.md).
+
 ---
 
 ### PB-04b: I can continue my practice on a different device (NOT READY)

@@ -1,32 +1,55 @@
-# Module 5: Flask App (PB-01 / PB-02, extended with PB-03)
+# Module 7: DataMan Flask Program (final)
 
-The Module 4 text-only prototype ([`../prototype/`](../prototype/)) moved into Flask, then extended with one connected story: **PB-03 "See my current score"** (FR-03). This folder is the project root, and all commands run from here.
+My final Flask program. It is the Module 5 app ([`../module-5-flask/`](../module-5-flask/)) with two changes. Practice is saved in a SQLite database, so it survives a server restart. And the answer form redirects after it posts, so a refresh never answers again. This folder is the project root, and all commands run from here.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v          # 29 tests
+python -m unittest discover -s tests -v          # 37 tests
 python -m flask --app app run --debug --host=0.0.0.0
 ```
 
-Open port 5000. Records are in memory only, so restarting the server clears the history and the score.
+Open port 5000. Practice is saved in `dataman.db` in this folder (Git ignores it). To start over, stop the server, delete `dataman.db`, and start the server again.
 
-| File | Responsibility | Comes from |
+## Working features
+
+| Feature | Backlog item | What the learner sees |
 |---|---|---|
-| `app.py` | Flask routes `GET /` and `POST /`: build the checker, pass form fields (`answer`, `problem_id`) to the logic, render | Replaces `prototype/main.py` |
-| `business_logic.py` | Parse answer, correct/incorrect, try number, attempt record, retry/reveal, next problem, feedback text, **score (PB-03)**, **stale-page refusal**. No Flask imports. | `prototype/logic.py` |
-| `data_store.py` | State boundary: `Problem`/`Attempt` records in one `InMemoryStore` per server process, via `get_store()`. Unchanged by PB-03: the score is derived, not stored. | `prototype/data_stub.py` |
-| `templates/index.html` | Prints the score, `view.message`, the current problem (with a hidden `problem_id`), and the history the logic returns | — |
-| `tests/` | `test_m4_criteria.py` and `test_flask_baseline.py` are the change-impact baseline (committed before PB-03). `test_pb03_score.py` and `test_flask_pb03.py` are feature tests. `test_scenario_e_stale_page.py` retests the known stale-page defect. | — |
+| Answer checking | PB-01 (FR-01) | Every answer gets "Correct!" or "Not quite. Try again." Two misses reveal the answer. Text that is not a whole number gets "Please enter a whole number." and is not counted. |
+| Practice history | PB-02 (FR-02) | Every answer is listed with its problem, correct or incorrect, and its try number. |
+| Score | PB-03 (FR-03) | "Score: N right out of M tried" on the practice page, and a final score when every problem is finished. |
+| **Saved practice (M7)** | PB-04a slice (FR-04) | History, score, the current problem and the try number are all still there after the server restarts. |
+| **Safe refresh (M7)** | PB-01 / PB-02 | Refreshing after an answer shows the page again. It does not resend the answer or spend a try. |
 
-## Module 5 extension: PB-03
+## Files
 
-- **Brief, written before coding:** [`../docs/design/m5-pb03-feature-brief.md`](../docs/design/m5-pb03-feature-brief.md)
-- **Feature and change-impact evidence:** [`../docs/evidence/m5-pb03-score-test.md`](../docs/evidence/m5-pb03-score-test.md)
-- **Implementation decision:** [`../docs/decisions/m5-pb03-implementation-decision.md`](../docs/decisions/m5-pb03-implementation-decision.md)
+| File | Responsibility | Changed in M7? |
+|---|---|---|
+| `app.py` | Flask routes `GET /` and `POST /`. POST saves through the logic, flashes the feedback, and redirects to GET. Decides nothing. | Yes: Post/Redirect/Get |
+| `business_logic.py` | Parse answer, correct or incorrect, try number, attempt record, retry or reveal, next problem, score, stale-page refusal. No Flask imports. | **No** |
+| `data_store.py` | `Problem` and `Attempt` records, `InMemoryStore`, and `get_store()` | `get_store()` now makes a `SqliteStore` |
+| `sqlite_store.py` | `SqliteStore`: the same methods as `InMemoryStore`, with attempts kept in a SQLite table | New |
+| `templates/index.html` | Prints the score, the message, the current problem (with a hidden `problem_id`) and the history | Wording only ("Your practice is saved") |
+| `tests/` | The M4, M5 and PB-03 tests carried forward, plus `test_m7_persistence.py` and `test_m7_refresh.py` | Two helper lines follow the redirect. No assertion changed. |
 
-## Module 5 minimal app: PB-01 / PB-02
+## How M7 was built (commits)
 
-- **Acceptance evidence (PB-02 criterion 3):** [`../docs/evidence/m5-acceptance-test.md`](../docs/evidence/m5-acceptance-test.md)
-- **Finding:** [`../docs/decisions/m5-implementation-finding.md`](../docs/decisions/m5-implementation-finding.md)
+1. `3019c52` Copy `module-5-flask/` unchanged (29 tests pass).
+2. `eb2b62a` Failing test: practice survives a server restart.
+3. `422ac95` `sqlite_store.py` and `get_store()`. The test passes. `business_logic.py` is unchanged.
+4. `636af75` Failing test: a refresh after a miss spends try 2.
+5. `b9970cc` Redirect after POST. All 37 tests pass.
+
+Decision record: [`../docs/decisions/m7-implementation-decision.md`](../docs/decisions/m7-implementation-decision.md).
+
+## Still open
+
+- **Learner identity** is still the placeholder `learner-1`. Every browser and device shares one saved history. Recognizing a learner is PB-04b, which is still Not Ready.
+- **There is no "start over" button.** After the last problem the final score stays on screen, because it is saved. Starting over is a product decision (the M4 round-marker question), so for now it means deleting `dataman.db`.
+
+## Earlier work this builds on
+
+- Module 5 app, evidence and decisions: [`../module-5-flask/README.md`](../module-5-flask/README.md)
+- Module 5A, Flask one route at a time (Post/Redirect/Get came from Station 6): [`../m5a/README.md`](../m5a/README.md)
+- Module 4 text prototype: [`../prototype/README.md`](../prototype/README.md)
