@@ -1,6 +1,6 @@
 # Module 5A: Flask, One Route at a Time
 
-This folder is my Module 4 text prototype ([`../prototype/`](../prototype/)), moved into Flask one menu choice at a time by following the six Module 5A stations. Module 5A is not graded. It is practice for the Module 5 build ([`../module-5-flask/`](../module-5-flask/)).
+This folder is my Module 4 text prototype ([`../prototype/`](../prototype/)), moved into Flask one menu choice at a time by following the six Module 5A stations. Submitted for **M6: Flask Starter** (Flask 5A, Stations 1–6). My graded Module 5 build is in [`../module-5-flask/`](../module-5-flask/).
 
 Run everything from this folder:
 
