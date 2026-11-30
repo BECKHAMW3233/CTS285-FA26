@@ -7,7 +7,7 @@
 </head>
 <body>
   <h1>DataMan Practice</h1>
-  <p><small>Records are kept in memory only.</small></p>
+  <p><small>Your practice is saved, so it is still here after the app restarts.</small></p>
 
   <p id="score"><strong>{{ view.score_text }}</strong></p>
 
@@ -28,7 +28,7 @@
     </form>
   {% endif %}
 
-  <h2>Practice history (this session only)</h2>
+  <h2>Practice history</h2>
   {% if view.history %}
     <ul id="history">
       {% for a in view.history %}

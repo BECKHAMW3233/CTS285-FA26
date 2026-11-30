@@ -12,6 +12,7 @@ INTENTIONALLY STUBBED:
   not from PB-01/PB-02 or the requirements register.
 """
 
+import os
 from dataclasses import dataclass
 from typing import List, Optional
 
@@ -81,14 +82,20 @@ def default_problems() -> List[Problem]:
     ]
 
 
-# ---- M5: the store the Flask app uses ---------------------------------------
-# One InMemoryStore per server process. This is a deliberate stage-appropriate
-# boundary, not persistence: it is shared by every browser (there is only the
-# placeholder learner) and it is emptied whenever the process restarts,
-# including the --debug reloader restarting after a code edit. Persistence and
-# learner identity belong to PB-04a/b, which are Not Ready.
-_STORE = InMemoryStore()
+# ---- M7: the store the Flask app uses ---------------------------------------
+# M5 kept one InMemoryStore per server process, so a restart (or the --debug
+# reloader after a code edit) emptied the history and the score (M5 Scenarios
+# C and D). M7 keeps the Attempt records in SQLite, in dataman.db next to this
+# file, or in the file named by the DATAMAN_DB environment variable. The store
+# is made on first use, so tests can replace _STORE before any request.
+# Learner identity is still the placeholder: PB-04b is Not Ready.
+DEFAULT_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataman.db")
+_STORE = None
 
 
 def get_store() -> InMemoryStore:
+    global _STORE
+    if _STORE is None:
+        from sqlite_store import SqliteStore  # here, because sqlite_store imports this module
+        _STORE = SqliteStore(os.environ.get("DATAMAN_DB", DEFAULT_DB))
     return _STORE
