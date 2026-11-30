@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>History</title></head>
+<body>
+  <h1>Practice history for {{ learner_id }}</h1>
+  <ul>
+    {% for a, prompt in rows %}
+      <li>#{{ a.attempt_id }}: {{ prompt }} -> {{ a.submitted_answer }} ({{ "correct" if a.correct else "incorrect" }}, try {{ a.try_number }})</li>
+    {% else %}
+      <li>No answers recorded.</li>
+    {% endfor %}
+  </ul>
+  <p>Entries: {{ rows|length }}   Correct: {{ correct }}</p>
+</body>
+</html>
