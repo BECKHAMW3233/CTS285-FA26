@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DataMan</title></head>
+<body>
+<h1>DataMan</h1>
+<p>Display: <span id="display">off</span></p>
+<button onclick="post('/api/on')">ON</button>
+<button onclick="post('/api/off')">OFF</button>
+
+<hr>
+<h2>Answer Checker</h2>
+<p>
+  a: <input id="ac_a" size="3"> op:
+  <select id="ac_op"><option value="+">+</option><option value="-">-</option>
+  <option value="*">×</option><option value="/">÷</option></select>
+  b: <input id="ac_b" size="3">
+  <button onclick="acProblem()">Enter Problem</button>
+</p>
+<p>
+  answer: <input id="ac_ans" size="4">
+  <button onclick="acAnswer()">Submit Answer</button>
+</p>
+<p id="ac_score"></p>
+
+<hr>
+<h2>Memory Bank</h2>
+<p>
+  a: <input id="mb_a" size="3"> op:
+  <select id="mb_op"><option value="+">+</option><option value="-">-</option>
+  <option value="*">×</option><option value="/">÷</option></select>
+  b: <input id="mb_b" size="3">
+  <button onclick="mbStore()">Store Problem</button>
+  <button onclick="post('/api/memory-bank/clear').then(showJson)">Clear</button>
+</p>
+<p><span id="mb_count"></span></p>
+<button onclick="mbGo()">GO</button>
+<p>
+  answer: <input id="mb_ans" size="4">
+  <button onclick="mbAnswer()">Submit Answer</button>
+</p>
+<p id="mb_score"></p>
+
+<pre id="log"></pre>
+
+<script>
+async function post(url, body) {
+  const opts = {method: "POST", headers: {"Content-Type": "application/json"}};
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  return res.json();
+}
+
+function showJson(data) {
+  document.getElementById("log").textContent = JSON.stringify(data, null, 2);
+  if (data.display !== undefined) document.getElementById("display").textContent = data.display;
+  return data;
+}
+
+function acProblem() {
+  const a = parseInt(document.getElementById("ac_a").value);
+  const b = parseInt(document.getElementById("ac_b").value);
+  const op = document.getElementById("ac_op").value;
+  post("/api/answer-checker/problem", {op, a, b}).then(showJson);
+}
+
+function acAnswer() {
+  const answer = parseInt(document.getElementById("ac_ans").value);
+  post("/api/answer-checker/answer", {answer}).then(d => {
+    showJson(d);
+    if (d.score) document.getElementById("ac_score").textContent =
+      `Score: ${d.score.right}/${d.score.tried}`;
+  });
+}
+
+function mbStore() {
+  const a = parseInt(document.getElementById("mb_a").value);
+  const b = parseInt(document.getElementById("mb_b").value);
+  const op = document.getElementById("mb_op").value;
+  post("/api/memory-bank/store", {op, a, b}).then(d => {
+    showJson(d);
+    if (d.stored !== undefined) document.getElementById("mb_count").textContent =
+      `Stored: ${d.stored}/${d.max}`;
+  });
+}
+
+function mbGo() {
+  post("/api/memory-bank/go").then(showJson);
+}
+
+function mbAnswer() {
+  const answer = parseInt(document.getElementById("mb_ans").value);
+  post("/api/memory-bank/answer", {answer}).then(d => {
+    showJson(d);
+    if (d.score) document.getElementById("mb_score").textContent =
+      `Score: ${d.score.right}/${d.score.tried}/${d.score.ticks}`;
+  });
+}
+</script>
+</body>
+</html>
