@@ -1,8 +1,8 @@
 """Text interface layer (entry point).
 
-Run:  python main.py               (two tries, the Design Studio test case)
-      python main.py --tries 3     (original three-attempt flow, still an open question)
-      python main.py --store json  (keep attempts in dataman_store.json between runs)
+Run:  python menu.py               (two tries, the Design Studio test case)
+      python menu.py --tries 3     (original three-attempt flow, still an open question)
+      python menu.py --store json  (keep attempts in dataman_store.json between runs)
 
 This file only reads input and prints output. It holds no try counter and makes
 no correctness decisions. Everything it shows comes from logic.py.
